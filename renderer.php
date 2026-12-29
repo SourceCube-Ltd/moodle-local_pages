@@ -143,10 +143,10 @@ class local_pages_renderer extends plugin_renderer_base
             }
 
             // Format the input for XSS.
-            $page->pagecontent = format_text($this->adduserdata($page->pagecontent), FORMAT_HTML,
+            $content = format_text($this->adduserdata($page->pagecontent), FORMAT_HTML,
                 ['trusted' => true, 'noclean' => true]);
 
-            return str_replace(array("#form#", "{form}"), array($form, $form), $page->pagecontent);
+            return str_replace(array("#form#", "{form}"), array($form, $form), $content);
         } else {
             return get_string('noaccess', 'local_pages');
         }
@@ -612,7 +612,7 @@ class local_pages_renderer extends plugin_renderer_base
         $context = context_system::instance();
         $canaccess = true;
 
-        if (trim($page->accesslevel) != '' && stripos($page->accesslevel, ':') !== false) {
+        if (trim((string) $page->accesslevel) != '' && stripos($page->accesslevel, ':') !== false) {
             // Page Has level Requirements - check rights.
             $canaccess = false;
 

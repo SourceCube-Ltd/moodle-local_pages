@@ -537,13 +537,16 @@ function local_pages_get_fontawesome_icon_map() {
 /**
  * Callback to add head elements.
  *
- * @return str valid html head content
+ * Moodle 4.4 and later call this through the hook registered in db/hooks.php.
+ * Older versions still call it directly.
+ *
+ * @return string valid html head content
  */
 function local_pages_before_standard_html_head() {
     global $CFG, $DB, $PAGE, $SITE;
 
     if ($PAGE->pagetype !== 'local-pages-index') {
-        return;
+        return '';
     }
 
     $pageid = optional_param('id', 0, PARAM_INT);
@@ -551,10 +554,10 @@ function local_pages_before_standard_html_head() {
     $output = get_config('local_pages', 'additionalhead') ? $custompage->meta : '';
 
     $query = "SELECT * FROM {files}
-              WHERE component = 'local_pages'
-              AND filearea = 'ogimage'
-              AND itemid = ?
-              AND filesize > 0";
+                WHERE component = 'local_pages'
+                AND filearea = 'ogimage'
+                AND itemid = ?
+                AND filesize > 0";
     if ($filerecord = $DB->get_record_sql($query, [$custompage->id])) {
         $src = $CFG->wwwroot . '/pluginfile.php/1/local_pages/ogimage/' . $custompage->id . '/' . $filerecord->filename;
         $output .= "\n" . '    <meta property="og:image" content="' . $src . '" />';
