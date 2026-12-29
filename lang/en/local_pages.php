@@ -60,6 +60,7 @@ $string['loginrequired'] = 'Login required';
 $string['loginrequired_help'] = 'Require user to be logged in to access this page<br>Note: if set, capabilities are always checked, regardless of this setting';
 $string['page_accesslevel'] = "Capability required";
 $string['noaccess'] = 'You do not have rights to view this page';
+$string['pagenotfound'] = 'Page not found';
 $string['pagecontent_description_help'] = "Use #form# to add a form to the main page (Must choose a page type of 'page'). <br/>If the page type is a form, This area is the thank you message to display. You can use {form field name} to include form values in the thankyou message";
 $string['pagedate_description_help'] = 'Select the date to publish this page - a future date will stop this page being accessed until that date';
 $string['accesslevel_description_help'] = 'Enter in the capability string, you can comma seperate to add multiple capabilites<br/>If you want everyone BUT that capability to view - put an ! mark before it<br/>Example: mod/folder:managefiles,!mod/quiz:grade';

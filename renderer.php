@@ -621,7 +621,7 @@ class local_pages_renderer extends plugin_renderer_base
                 if ($canaccess != true) {
                     if (stripos($level, "!") !== false) {
                         $level = str_replace("!", "", $level);
-                        $canaccess = has_capability(trim($level), $context);
+                        $canaccess = !has_capability(trim($level), $context);
                     } else {
                         $canaccess = has_capability(trim($level), $context);
                     }

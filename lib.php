@@ -550,7 +550,12 @@ function local_pages_before_standard_html_head() {
     }
 
     $pageid = optional_param('id', 0, PARAM_INT);
-    $custompage     = \local_pages\custompage::load($pageid);
+    try {
+        $custompage = \local_pages\custompage::load($pageid);
+    } catch (\moodle_exception $e) {
+        // The page was not found, so this is the head of the error page.
+        return '';
+    }
     $output = get_config('local_pages', 'additionalhead') ? $custompage->meta : '';
 
     $query = "SELECT * FROM {files}
