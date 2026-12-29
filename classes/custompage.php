@@ -111,6 +111,7 @@ class custompage {
      * @param integer $id
      * @param bool $editor
      * @return object
+     * @throws \moodle_exception if there is no page with this id
      */
     public static function load($id, $editor = false) {
         global $DB, $CFG;
@@ -119,21 +120,28 @@ class custompage {
 
         $data = new \stdClass();
         if (intval($id) > 0) {
-            $data = $DB->get_record_sql("SELECT * FROM {local_pages} WHERE id=? LIMIT 1", array(intval($id)));
+            // Deleted pages can only be loaded for editing, where their form submissions are still listed.
+            $notdeleted = $editor ? '' : ' AND deleted=0';
+            $data = $DB->get_record_sql("SELECT * FROM {local_pages} WHERE id=?" . $notdeleted . " LIMIT 1",
+                array(intval($id)));
+            if (!$data) {
+                throw new \moodle_exception('pagenotfound', 'local_pages');
+            }
         } else {
 
             // Check url for page name.
             $main = explode('?', trim($_SERVER['REQUEST_URI']));
             $parts = explode("/", trim($main[0]));
             $url = '%' . end($parts) . '%';
-            $page = $DB->get_record_sql("SELECT * FROM {local_pages} WHERE menuname LIKE ? limit 1", array(trim($url)));
+            $page = $DB->get_record_sql("SELECT * FROM {local_pages} WHERE deleted=0 AND menuname LIKE ? limit 1",
+                array(trim($url)));
 
             if ($page) {
                 $data = $page;
             }
         }
 
-        $str = get_string('noaccess', 'local_pages');
+        $str = get_string('pagenotfound', 'local_pages');
         $data->pagecontent = isset($data->pagecontent) ? $data->pagecontent : ($editor ? '' : $str);
 
         $context = \context_system::instance();

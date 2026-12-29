@@ -49,7 +49,7 @@ if ($custompage->loginrequired || $custompage->accesslevel != '') {
     require_login();
 }
 
-$templatename = trim($custompage->pagelayout) != '' ? $custompage->pagelayout : 'standard';
+$templatename = trim((string) $custompage->pagelayout) != '' ? $custompage->pagelayout : 'standard';
 $PAGE->set_pagelayout($templatename);
 
 // Now, get the page renderer.

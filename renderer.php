@@ -143,10 +143,10 @@ class local_pages_renderer extends plugin_renderer_base
             }
 
             // Format the input for XSS.
-            $page->pagecontent = format_text($this->adduserdata($page->pagecontent), FORMAT_HTML,
+            $content = format_text($this->adduserdata($page->pagecontent), FORMAT_HTML,
                 ['trusted' => true, 'noclean' => true]);
 
-            return str_replace(array("#form#", "{form}"), array($form, $form), $page->pagecontent);
+            return str_replace(array("#form#", "{form}"), array($form, $form), $content);
         } else {
             return get_string('noaccess', 'local_pages');
         }
@@ -238,7 +238,7 @@ class local_pages_renderer extends plugin_renderer_base
                     str_replace(" ", "_", $value->name) . '" id="' .
                     str_replace(" ", "", $value->name) . '" ' . ($value->required == "Yes" ? "Required" : '') .
                     ' placeholder="' . $value->defaultvalue . '">' .
-                    ($tmpparam != '' ? $tmpparam : (isset($USER->$record) ? $USER->$record : ''))
+                    s($tmpparam != '' ? $tmpparam : (isset($USER->$record) ? $USER->$record : ''))
                     . '</textarea></div></div>';
             } else if (strtolower($value->type) == "checkbox") {
                 $str .= '<div class="checkbox ' . $errorclass . '">';
@@ -249,7 +249,7 @@ class local_pages_renderer extends plugin_renderer_base
                 $str .= '<input name="' . str_replace(" ", "_", $value->name) . '" type="hidden" value="0"  id="' .
                     str_replace(" ", "", $value->name) . '" />';
                 $str .= '<input name="' . str_replace(" ", "_", $value->name) . '" type="' .
-                    strtolower($value->type) . '" value="' . $tmpparam . '" id="' .
+                    strtolower($value->type) . '" value="' . s($tmpparam) . '" id="' .
                     str_replace(" ", "", $value->name) . '" ' . ($value->required == "Yes" ? "Required" : '') .
                     ' placeholder="' . $value->defaultvalue . '" />';
                 $str .= $value->name . '</label></div>';
@@ -287,7 +287,7 @@ class local_pages_renderer extends plugin_renderer_base
                         $value->name . '</label></div>';
                     $str .= '<div class="felement ftext"><input name="' . str_replace(" ", "_", $value->name) . '" type="' .
                         strtolower($value->type) . '" value="' .
-                        ($tmpparam != '' ? $tmpparam : (isset($USER->$record) ? $USER->$record : ''))
+                        s($tmpparam != '' ? $tmpparam : (isset($USER->$record) ? $USER->$record : ''))
                         . '" placeholder="' . $value->defaultvalue .
                         '" class="form-control" id="' . str_replace(" ", "", $value->name) . '" ' .
                         ($value->required == "Yes" ? "Required" : '') . ' /></div></div>';
@@ -612,7 +612,7 @@ class local_pages_renderer extends plugin_renderer_base
         $context = context_system::instance();
         $canaccess = true;
 
-        if (trim($page->accesslevel) != '' && stripos($page->accesslevel, ':') !== false) {
+        if (trim((string) $page->accesslevel) != '' && stripos($page->accesslevel, ':') !== false) {
             // Page Has level Requirements - check rights.
             $canaccess = false;
 
@@ -621,7 +621,7 @@ class local_pages_renderer extends plugin_renderer_base
                 if ($canaccess != true) {
                     if (stripos($level, "!") !== false) {
                         $level = str_replace("!", "", $level);
-                        $canaccess = has_capability(trim($level), $context);
+                        $canaccess = !has_capability(trim($level), $context);
                     } else {
                         $canaccess = has_capability(trim($level), $context);
                     }
